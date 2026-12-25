@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>마이크로 탐험대 — 1000배까지 확대하며 숨은 구조를 찾는 현미경 게임</title>
+<meta name="description" content="양파, 혈액, 연못 물 등 표본 7장을 10배부터 1000배까지 확대하고 초점을 맞춰 28가지 관찰 대상을 촬영하는 무료 현미경 게임. 찍은 사진은 도감에 모입니다. 한국어/영어, 모바일 지원.">
+<meta name="keywords" content="현미경 게임, 과학 게임, 세포 관찰, 물곰, 짚신벌레, 양파 세포, 교육 게임, 웹 게임, Gemini API, microscope game">
+<link rel="canonical" href="https://djai32521.github.io/Microscope_Quest/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="마이크로 탐험대 — 1000배까지 확대하는 현미경 게임">
+<meta property="og:description" content="배율을 올리고 초점을 맞춰 표본 속 28가지를 찾아 촬영하세요. 설치 없이 바로 시작합니다.">
+<meta property="og:url" content="https://djai32521.github.io/Microscope_Quest/">
+<meta property="og:image" content="https://djai32521.github.io/Microscope_Quest/og.png">
+<meta name="theme-color" content="#20343a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%2320343a'/><circle cx='50' cy='50' r='34' fill='%23fdf6f3'/><circle cx='56' cy='46' r='12' fill='%23c42a4d'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5.1.0/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans-kr@5.1.0/700.css">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"마이크로 탐험대 (Microscope Quest)","url":"https://djai32521.github.io/Microscope_Quest/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":["ko","en"],"genre":"Educational","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"표본을 1000배까지 확대해 28가지 구조를 찾는 현미경 관찰 게임."}
+</script>
+</head>
+<body>
+<header class="top">
+  <button id="backBtn" class="back" hidden><span aria-hidden="true">←</span> <span data-i18n="back"></span></button>
+  <h1 id="title" data-i18n="appName">마이크로 탐험대</h1>
+  <span id="demoBadge" class="badge" hidden data-i18n="demoBadge"></span>
+  <div class="tools"><button id="soundBtn" aria-label="sound">🔊</button><button id="langBtn" aria-label="language">EN</button><button id="keyBtn" data-i18n="apiKey">API 키</button></div>
+</header>
+
+<main id="menu" class="menu">
+  <section class="hero"><div class="lens"><canvas id="heroCv" width="420" height="420"></canvas></div><div><h2 data-i18n="hero"></h2><p data-i18n="heroSub"></p><div class="btns"><button id="goBtn" class="go"></button><button id="dexBtn" data-i18n="dex"></button><button id="chalBtn"></button><button id="certBtn" data-i18n="cert" hidden></button></div><p id="tot" class="tot"></p></div></section>
+  <section class="box"><h3 data-i18n="pick"></h3><div id="slides" class="slides"></div></section>
+  <p class="real" data-i18n="real"></p>
+</main>
+
+<main id="game" class="game" hidden>
+  <section class="missions" id="missions"></section>
+  <section class="scope" id="scope">
+    <div class="eye"><canvas id="cv" aria-label="microscope view"></canvas>
+      <div class="ret" id="ret"></div><div class="flash" id="flash"></div><div class="arrow" id="arrow" hidden>➤</div><div class="scale"><i id="bar"></i><span id="barT"></span></div></div>
+    <canvas id="map" class="map" width="180" height="180" aria-label="map"></canvas>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+  <section class="ctrl">
+    <div class="turret" id="turret"></div>
+    <div class="focus"><button id="fm" aria-label="focus −">−</button><div class="knob" id="knob"><i></i><span data-i18n="focus"></span></div><button id="fp" aria-label="focus +">+</button></div>
+    <button id="shoot" class="shoot"><b data-i18n="shoot"></b><span id="film"></span></button>
+    <button id="hintB" class="hintB" data-i18n="hint"></button>
+    <p class="keys" data-i18n="help"></p>
+  </section>
+  <section class="pad" id="pad" aria-label="move"><button data-d="0,-1" aria-label="up">▲</button><button data-d="-1,0" aria-label="left">◀</button><button data-d="1,0" aria-label="right">▶</button><button data-d="0,1" aria-label="down">▼</button></section>
+</main>
+
+<section id="ov" class="overlay" hidden><div class="card" id="card"></div></section>
+<aside id="ad-slot" hidden></aside>
+<footer class="foot"><span data-i18n="foot"></span> <a href="https://github.com/djai32521/Microscope_Quest" target="_blank" rel="noopener">GitHub</a></footer>
+
+<dialog id="keyDlg"><form method="dialog"><h3 data-i18n="keyTitle"></h3><p data-i18n="keyHelp"></p>
+  <label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label>
+  <label><span data-i18n="model"></span><select id="modelSel"><option value="gemini-4-neon" data-i18n="mNeon"></option><option value="gemini-4-carbon" data-i18n="mCarbon"></option><option value="gemini-helium" data-i18n="mHelium"></option><option value="custom" data-i18n="mCustom"></option></select></label>
+  <input id="modelIn" placeholder="gemini-…" hidden>
+  <div class="row"><button value="cancel" data-i18n="cancel"></button><button id="keySave" value="ok" class="go" data-i18n="save"></button></div></form></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="i18n.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
